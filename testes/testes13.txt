@@ -1,0 +1,5 @@
+K1 p
+~K2 q
+B2 p
+K1 q | ~B2 p
+~K1K1 (p & q)

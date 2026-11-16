@@ -1,0 +1,5 @@
+K1(p|q)
+K2(p|q)
+K1(~p|K2(t))
+~K2(t)
+K1(~K2(t)|false)
