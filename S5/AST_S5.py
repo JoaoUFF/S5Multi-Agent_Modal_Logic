@@ -158,3 +158,10 @@ class Or(BinaryOperation):
 
     def accept(self, visitor, info=None,agent=None) :
         return visitor.visit_or(self, info, agent)
+
+class Implication(BinaryOperation):
+    def __str__(self):
+        return f"({self.left} -> {self.right})"
+
+    def accept(self, visitor, info=None,agent=None) :
+        return visitor.visit_implication(self, info, agent)

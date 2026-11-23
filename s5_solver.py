@@ -7,9 +7,6 @@ from z3 import *
 import sys
 import time
 
-verbose = False
-test_mode = False
-
 def validate_file(f):
     if not os.path.exists(f):
         # error: argument input: x does not exist
@@ -31,15 +28,16 @@ def satS5(formula) :
     # we count the number of diamonds
     n = nnf_form.accept(diamond_visitor)
     # we translate the formula to sat
-    sat_visitor = tosat.ToSAT(n+1)
+    sat_visitor = tosat.ToSAT(n+1,graph_mode)
     boolean_form = nnf_form.accept(sat_visitor,0)
     if (verbose) :
         print("Parsed Formula:"+str(parsed_form))
         print("NNF Formula: "+str(nnf_form))
         print("Diamond Depth: "+str(n+1))
         print("Boolean Formula: "+str(boolean_form))
-        #sat_visitor.graph.generate_graph("formula")
-        #diamond_visitor.render_graph("mundos")
+    if graph_mode:
+        sat_visitor.graph.generate_graph("formula")
+        diamond_visitor.render_graph("mundos")
 
     s = Solver()
     s.add(boolean_form)
@@ -67,6 +65,7 @@ if __name__ == "__main__" :
         + --file (-f): process a file
         + --inline (-i): takes a formula from the command line
         + --verbose (-v): increase the output verbosity
+        + --graph (-g): generate a graph of the formula
     """
     parser = argparse.ArgumentParser()
     file = ""
@@ -74,13 +73,13 @@ if __name__ == "__main__" :
     parser.add_argument("-f", "--file", dest="file", type=validate_file,
                         help="the file with the formula", metavar="FILE")
     parser.add_argument("-i", "--inline", dest="form", help="takes a formula as inline input", metavar="FORMULA")
+    parser.add_argument("-g", "--graph", help="generate a graph of the formula", action="store_true")
     parser.add_argument("-t", "--test", help="indicates that the solver is running in test mode", action="store_true")
     args = parser.parse_args()
     
-    if args.verbose :
-        verbose = True 
-    if args.test :
-        test_mode = True
+    verbose = args.verbose
+    test_mode = args.test
+    graph_mode = args.graph
     if args.form :
         problem = args.form
         satS5(problem)

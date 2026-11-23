@@ -8,7 +8,6 @@ class SATTree():
         self.cont = 0
 
     def create_node(self, exp):
-        #print("debugando:",self.graph.source)
         label = str(self.cont)
         self.graph.node(label, str(exp))
         self.cont += 1
@@ -17,7 +16,6 @@ class SATTree():
         self.graph.edge(label, str(self.cont))
 
     def generate_graph(self, filename):
-        #print(self.graph.source)  # Print the DOT source code
         self.graph.render(filename, format='svg')
 
 class S5_States():
@@ -27,11 +25,12 @@ class S5_States():
         self.n = 0
         self.create_node()
 
-    def create_node(self):
+    def create_node(self,agent = None):
         world = 's' + str(self.n)
         self.frame.node(world, world)
         self.n += 1
-        for w in self.wolrds:
+        visible_worlds = self.wolrds if agent is None else  agent.visible_worlds
+        for w in visible_worlds:
             self.frame.edge(world, w)
         self.wolrds.append(world)
 

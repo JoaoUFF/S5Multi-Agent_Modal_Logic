@@ -6,7 +6,9 @@ logging.basicConfig(level=logging.DEBUG)
 # Define the grammar for plain fuzzy formulas
 grammar = """
     ?start: form
-    ?form: conj
+    ?form: imp
+    ?imp: conj
+          | imp "->" conj -> implication
     ?conj: disj
          | conj "&" disj -> boolean_and
     
@@ -24,7 +26,7 @@ grammar = """
          | "(" form ")"
 
     var: /[a-z_][a-z0-9_]*/   // Variable: alphanumeric starting with a letter
-    agent: /[0-9][0-9]*/ // Agent: alphanumeric starting with an uppercase letter
+    agent: /[0-9][0-9]*/ // Agent: numeric starting with a digit
     %import common.CNAME
     %import common.WS
     %ignore WS
@@ -34,6 +36,7 @@ grammar = """
 
 # we define a transformer for creating the AST
 class ASTTransformer(Transformer) :
+    implication = ast.Implication
     boolean_and = ast.And
     boolean_or = ast.Or
     boolean_not = ast.Not

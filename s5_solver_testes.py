@@ -1,7 +1,7 @@
 import subprocess
 
 # Quantidade de testes
-NUM_TESTES = 45
+NUM_TESTES = 46
 START_POINT = 1
 
 # Lendo o gabarito
