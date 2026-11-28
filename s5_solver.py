@@ -28,7 +28,7 @@ def satS5(formula) :
     # we count the number of diamonds
     n = nnf_form.accept(diamond_visitor)
     # we translate the formula to sat
-    sat_visitor = tosat.ToSAT(n+1,graph_mode)
+    sat_visitor = tosat.ToSAT(n+1)
     boolean_form = nnf_form.accept(sat_visitor,0)
     if (verbose) :
         print("Parsed Formula:"+str(parsed_form))
@@ -73,7 +73,7 @@ if __name__ == "__main__" :
     parser.add_argument("-f", "--file", dest="file", type=validate_file,
                         help="the file with the formula", metavar="FILE")
     parser.add_argument("-i", "--inline", dest="form", help="takes a formula as inline input", metavar="FORMULA")
-    parser.add_argument("-g", "--graph", help="generate a graph of the formula", action="store_true")
+    parser.add_argument("-g", "--graph", help="generate a graph of the formula", action="store_true") #Not implemented yet
     parser.add_argument("-t", "--test", help="indicates that the solver is running in test mode", action="store_true")
     args = parser.parse_args()
     

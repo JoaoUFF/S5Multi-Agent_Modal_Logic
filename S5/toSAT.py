@@ -16,28 +16,16 @@ class ToSAT(visitor.FormulaVisitor) :
 
     def visit_var(self ,varexp, curr_world, agent) :
         varname = str(varexp)
-        if curr_world is not  None :
-            result = Bool(varname+"_"+str(curr_world))
-        else :
-            result = Bool(varname)
-        if hasattr(self, 'graph'):
-            self.graph.create_node(str(result))
+        result = Bool(varname+"_"+str(curr_world))
         return result
     
     def visit_true(self ,cons, curr_world, agent) :
-        if hasattr(self, 'graph'):
-            self.graph.create_node('true')
         return True
     
     def visit_false(self ,cons, curr_world, agent) :
-        if hasattr(self, 'graph'):
-            self.graph.create_node('false')
         return False
 
     def visit_not(self, notexp, curr_world, agent) :
-        if hasattr(self, 'graph'):
-            self.graph.create_node('~')
-            self.graph.create_edge(str(self.graph.cont-1))
         return Not(notexp.operand.accept(self, curr_world, agent)) 
 
     def visit_and(self, andexp, curr_world, agent) :
@@ -61,43 +49,32 @@ class ToSAT(visitor.FormulaVisitor) :
             return self.result[str(diamondexp)]
 
     def visit_know(self, knowexp, curr_world, agent) :
-        # if str(knowexp) in self.result  :
-        #     return self.result[str(knowexp)]
-        # else :
         if agent is None:
-            visible_worlds = knowexp.agent.visible_worlds
+            visible_worlds = knowexp.agent.visible_worlds + knowexp.agent.imagined_worlds
             if curr_world not in visible_worlds:
                 visible_worlds.append(curr_world)
         else:
-            visible_worlds = agent.visible_worlds
+            if curr_world in agent.visible_worlds:
+                visible_worlds = agent.visible_worlds
+            else:
+                visible_worlds = agent.imagined_worlds
         result = self.modal_visit(knowexp, visible_worlds, '&', agent)
         self.result[str(knowexp)] = And(result) if len(result) > 1 else result[0]
         return self.result[str(knowexp)]
     
     def visit_believe(self, believeexp, curr_world, agent) :
-        visible_worlds = believeexp.agent.visible_worlds
+        visible_worlds = believeexp.agent.visible_worlds if agent is None or believeexp.agent == agent else believeexp.agent.imagined_worlds
         self.result[str(believeexp)] = Or(self.modal_visit(believeexp, visible_worlds, '|', believeexp.agent))
         return self.result[str(believeexp)]
 
     def binary_visit(self, exp, curr_world, agent, op):
-        if hasattr(self, 'graph'):
-            label = str(self.graph.cont)
-            self.graph.create_node(op)
-            self.graph.create_edge(label)
         left = exp.left.accept(self, curr_world, agent)
-        if hasattr(self, 'graph'):
-            self.graph.create_edge(label)
         right = exp.right.accept(self, curr_world, agent)
         return [left,right]
 
     def modal_visit(self, exp, visible_worlds, op, agent):
-        if hasattr(self, 'graph') and len(visible_worlds)>1:
-            label = str(self.graph.cont)
-            self.graph.create_node(op)
         subform = exp.operand
         subforms = []
         for world in visible_worlds:
-            if hasattr(self, 'graph') and len(visible_worlds)>1:
-                self.graph.create_edge(label)
             subforms.append(subform.accept(self, world, agent))
         return subforms

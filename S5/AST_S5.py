@@ -34,6 +34,7 @@ class Agent():
             return
         self.name = name
         self.visible_worlds = [0]
+        self.imagined_worlds = []
     
     def __str__(self):
         return self.name
