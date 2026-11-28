@@ -46,6 +46,6 @@
 46: unsat
 47: sat
 48: sat
-49: sat
-50: sat
+49: unsat
+50: unsat
 51: unsat
