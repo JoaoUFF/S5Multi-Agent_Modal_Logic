@@ -1,0 +1,3 @@
+B1 (B2 p | B3 p)|B4p|B5p
+K1(~B4p&~B3p)
+K1 ~p
