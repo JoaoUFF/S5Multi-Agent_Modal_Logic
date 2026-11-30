@@ -3,6 +3,7 @@ This is the AST class hierarchy for S5
 """
 
 from abc import ABC, abstractmethod
+from collections import defaultdict
 
 # Base class for all logical formulas
 class Form(ABC):
@@ -34,10 +35,15 @@ class Agent():
             return
         self.name = name
         self.visible_worlds = [0]
-        self.imagined_worlds = []
+        self.imagined_worlds = defaultdict(set)
+        self.related_worlds = {0}
+        self.curr = 0
     
     def __str__(self):
         return self.name
+
+    def __eq__(self, other) :
+        return str(self) == str(other)
 
 # Represents a variable, e.g., "p" or "q"
 class Var(Form):

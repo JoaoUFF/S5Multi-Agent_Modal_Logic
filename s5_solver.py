@@ -26,7 +26,7 @@ def satS5(formula) :
     # the formula is translated to nnf
     nnf_form = parsed_form.accept(nnf_visitor)
     # we count the number of diamonds
-    n = nnf_form.accept(diamond_visitor)
+    n = nnf_form.accept(diamond_visitor,0)
     # we translate the formula to sat
     sat_visitor = tosat.ToSAT(n+1)
     boolean_form = nnf_form.accept(sat_visitor,0)
