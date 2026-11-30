@@ -74,9 +74,6 @@ class ToSAT(visitor.FormulaVisitor) :
         self.result[str(knowexp)] = And(result) if len(result) > 1 else result[0]
         return self.result[str(knowexp)]
 
-    '''
-    Visita os mundos visíveis no mundo base pelo agente.
-    '''
     def visit_believe(self, believeexp, curr_world, agent) :
         if agent == believeexp.agent:
             return believeexp.operand.accept(self, curr_world, agent)

@@ -34,9 +34,7 @@ class Agent():
         if hasattr(self, 'name'):
             return
         self.name = name
-        self.visible_worlds = [0]
         self.imagined_worlds = defaultdict(set)
-        self.related_worlds = {0}
         self.curr = 0
     
     def __str__(self):
