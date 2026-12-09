@@ -33,7 +33,7 @@
 33: sat
 34: sat
 35: sat
-36: sat
+36: unsat
 37: unsat
 38: sat
 39: sat
@@ -49,3 +49,11 @@
 49: sat
 50: sat
 51: unsat
+52: sat
+53: unsat
+54: unsat
+55: unsat
+56: sat
+57: unsat
+58: sat
+59: unsat

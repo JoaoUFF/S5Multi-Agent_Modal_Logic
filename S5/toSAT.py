@@ -8,11 +8,10 @@ class ToSAT(visitor.FormulaVisitor) :
     """
         class to translate a S5 formula to a z3 Boolean formula
     """
-    def __init__(self, size, g_mode = False) :
+    def __init__(self, size) :
         self.size = size
         self.result = {} # a dictionary to save the results and avoid computing twice the same thing, this is used only in the case of E, A
-        if g_mode:
-            self.graph = SATTree() # a graph visitor is created to generate the graph of the formula
+        self.curr_op = False
 
     def visit_var(self ,varexp, curr_world, agent) :
         if varexp is None: return
@@ -41,46 +40,30 @@ class ToSAT(visitor.FormulaVisitor) :
         if result is None: return
         return  Or(result)
 
-    def visit_box(self, boxexp, curr_world, agent) :
-        if str(boxexp) in self.result  : # we save the result here to avoid computing twice
-            return self.result[str(boxexp)]
-        else :
-            self.result[str(boxexp)] = And(self.modal_visit(boxexp, range(self.size), agent))
-            return self.result[str(boxexp)]
-
-    def visit_diamond(self, diamondexp, curr_world, agent) :
-        if str(diamondexp) in self.result  :
-            return self.result[str(diamondexp)]
-        else :
-            self.result[str(diamondexp)] = Or(self.modal_visit(diamondexp, range(self.size), agent))
-            return self.result[str(diamondexp)]
-
     def visit_know(self, knowexp, curr_world, agent) :
-        if agent is not None:
-            if agent == knowexp.agent:
-                visible_worlds = knowexp.agent.imagined_worlds.get(agent.curr, [])
-            else:
-                visible_worlds = knowexp.agent.imagined_worlds.get(curr_world, [])
-            #print("asas",agent.curr)
+        if agent == knowexp.agent:
+            visible_worlds = knowexp.agent.imagined_worlds.get(agent.curr,set())
         else:
-            visible_worlds = knowexp.agent.imagined_worlds.get(0, [])
-        #print(f"Visible worlds for agent {knowexp.agent.name} in world {curr_world}: {visible_worlds}")
-        if visible_worlds == []: return
+            visible_worlds = knowexp.agent.imagined_worlds.get(curr_world, set())
+            if self.curr_op:
+                visible_worlds.add(curr_world)
+            if not visible_worlds: return
 
-        if agent != knowexp.agent:
-            knowexp.agent.curr = curr_world
+        aux = self.curr_op
+        self.curr_op = True
 
         result = self.modal_visit(knowexp, visible_worlds, knowexp.agent)
+        self.curr_op = aux
+        if result == []: return
         self.result[str(knowexp)] = And(result) if len(result) > 1 else result[0]
         return self.result[str(knowexp)]
 
     def visit_believe(self, believeexp, curr_world, agent) :
-        if agent == believeexp.agent:
-            return believeexp.operand.accept(self, curr_world, agent)
-            
-        believeexp.agent.curr = curr_world
-        visible_worlds = believeexp.agent.imagined_worlds.get(curr_world, [])
-        if visible_worlds == []: return
+        if agent != believeexp.agent and curr_world not in believeexp.agent.imagined_worlds.get(believeexp.agent.curr, set()):
+            believeexp.agent.curr = curr_world
+        visible_worlds = believeexp.agent.imagined_worlds.get(believeexp.agent.curr, set())
+        if not visible_worlds: return
+        self.curr_op = False
 
         result = self.modal_visit(believeexp, visible_worlds, believeexp.agent)
         if result == []: return

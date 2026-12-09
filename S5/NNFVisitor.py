@@ -45,11 +45,6 @@ class ToNNF(visitor.FormulaVisitor) :
                 self.result[str(not_exp)] = ast.Or(ast.Not(subform.left).accept(self), ast.Not(subform.right).accept(self))
             elif (isinstance(subform, ast.Or)) :   # or case
                 self.result[str(not_exp)] = ast.And(ast.Not(subform.left).accept(self), ast.Not(subform.right).accept(self))
-            elif (isinstance(subform, ast.Box)) :   # box case  
-                self.result[str(not_exp)] = ast.Diamond(ast.Not(subform.operand).accept(self))
-                
-            elif (isinstance(subform, ast.Diamond)) :  #  diamond case
-                self.result[str(not_exp)] = ast.Box(ast.Not(subform.operand).accept(self))
                 
             elif (isinstance(subform, ast.Know)) :  # know case
                 self.result[str(not_exp)] = ast.Believe(subform.agent,ast.Not(subform.operand).accept(self))
@@ -82,20 +77,6 @@ class ToNNF(visitor.FormulaVisitor) :
             self.result[str(imp_exp)] = ast.Or(ast.Not(imp_exp.left).accept(self), imp_exp.right.accept(self))
             return self.result[str(imp_exp)]
 
-    def visit_box(self, box_exp, curr_world, agent) :
-        if str(box_exp) in self.result :
-            return self.result[str(box_exp)]
-        else :
-            self.result[str(box_exp)] = ast.Box(box_exp.operand.accept(self))
-        return self.result[str(box_exp)]
-    
-    def visit_diamond(self, diamond_exp, curr_world, agent) :
-        if str(diamond_exp) in self.result :
-            return self.result[str(diamond_exp)]
-        else :
-            self.result[str(diamond_exp)] = ast.Diamond(diamond_exp.operand.accept(self))
-            return self.result[str(diamond_exp)]
-    
     def visit_know(self, know_exp, curr_world, agent) :
         if str(know_exp) in self.result :
             return self.result[str(know_exp)]

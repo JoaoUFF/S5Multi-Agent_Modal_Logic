@@ -19,9 +19,9 @@ class FormulaVisitor(ABC):
         pass
 
     @abstractmethod
-    def visit_box(self, box) :
+    def visit_know(self, know) :
         pass
 
     @abstractmethod
-    def visit_diamond(self, diamond) :
+    def visit_believe(self, diamond) :
         pass

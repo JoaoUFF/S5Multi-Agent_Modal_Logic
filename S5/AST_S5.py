@@ -36,6 +36,7 @@ class Agent():
         self.name = name
         self.imagined_worlds = defaultdict(set)
         self.curr = 0
+        self.pile = []
     
     def __str__(self):
         return self.name
@@ -98,23 +99,6 @@ class Not(UnaryOperation):
     def accept(self, visitor, info=None,agent=None) :
         return visitor.visit_not(self, info, agent)
 
-
-# Unary operation for box
-class Box(UnaryOperation):
-    def __str__(self):
-        return f"A {self.operand}"
-
-    def accept(self, visitor, info=None,agent=None) :
-        return visitor.visit_box(self, info, agent)
-
-# Unary operation for diamond
-class Diamond(UnaryOperation):
-    def __str__(self):
-        return f"E {self.operand}"
-
-    def accept(self, visitor, info=None,agent=None) :
-        return visitor.visit_diamond(self, info, agent)
-    
 class Know(UnaryOperation):
     def __init__(self,agent, operand):
         self.agent = agent

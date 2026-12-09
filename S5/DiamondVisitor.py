@@ -1,13 +1,10 @@
 import ast
 import S5.form_visitor  as visitor
-from S5.graph import S5_States
-
 
 class DiamondVisitor(visitor.FormulaVisitor) :
     
     def __init__(self) :
         self.n = 1
-        #self.graph = S5_States()
 
     def visit_true(self ,cons, curr_world, agent = None) :
         return 0
@@ -42,14 +39,19 @@ class DiamondVisitor(visitor.FormulaVisitor) :
         return know.operand.accept(self,curr_world, agent)
 
     def visit_believe(self, believe, curr_world, agent = None) :
-        believe.agent.imagined_worlds[curr_world].add(curr_world)
-        believe.agent.imagined_worlds[curr_world].add(self.n)
-        believe.agent.imagined_worlds[self.n].add(curr_world)
+        if agent is None or believe.agent != agent:
+            believe.agent.pile.append(believe.agent.curr)
+            believe.agent.curr = curr_world
+            believe.agent.imagined_worlds[curr_world].add(curr_world)
+
+        curr_agent = believe.agent
+        curr_agent.imagined_worlds[curr_agent.curr].add(self.n)
+        
         self.n += 1
         result = believe.operand.accept(self,self.n-1,believe.agent)+1
-        if agent == None or believe.agent == agent:
-            for world in believe.agent.imagined_worlds[curr_world]:
-                believe.agent.imagined_worlds[world].add(curr_world)
+
+        if curr_agent.curr == curr_world:
+            believe.agent.curr = curr_agent.pile.pop()
         
         return result
 

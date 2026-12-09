@@ -16,8 +16,6 @@ grammar = """
          | disj "|" elem-> boolean_or
      
     ?elem: "~" elem -> boolean_not
-         | "E" elem -> diamond
-         | "A" elem -> box
          | "K" agent elem -> know
          | "B" agent elem -> believe
          | var
@@ -40,8 +38,6 @@ class ASTTransformer(Transformer) :
     boolean_and = ast.And
     boolean_or = ast.Or
     boolean_not = ast.Not
-    box = ast.Box
-    diamond = ast.Diamond
     know = ast.Know
     believe = ast.Believe
     agent = ast.Agent
